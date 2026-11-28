@@ -78,7 +78,8 @@ function AnalysisContent() {
                 feedbackSummary:
                   compositeScore != null ? `equisense_composite=${compositeScore}` : 'pending',
               })
-              window.open(url, '_blank')
+              const win = window.open(url, '_blank')
+              if (!win) window.location.href = url
             }}
           />
         </div>
