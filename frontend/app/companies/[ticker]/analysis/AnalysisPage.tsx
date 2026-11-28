@@ -6,6 +6,7 @@ import FundamentalsPage from '@/app/companies/[ticker]/fundamentals/Fundamentals
 import TechnicalPage from '@/app/companies/[ticker]/technical/TechnicalPage'
 import { useCompanyScores } from '@/contexts/CompanyScoresContext'
 import { readSuiteContextFromParams, buildSignnithFeedbackUrl } from '@/lib/suiteBridge'
+import RefineSignnithButton from '@/components/RefineSignnithButton'
 
 function Skeleton({ height }: { height: string }) {
   return <div className={`animate-pulse rounded ${height} bg-zinc-100 dark:bg-zinc-800`} />
@@ -55,18 +56,12 @@ function AnalysisContent() {
               <strong>Signnith에서 전달된 종목 컨텍스트</strong>
             )}
           </div>
-          <button
-            type="button"
-            style={{
-              height: 32,
-              padding: '0 12px',
-              borderRadius: 999,
-              border: '1px solid rgba(255,138,0,0.45)',
-              background: 'transparent',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+          <RefineSignnithButton
+            isDark={
+              typeof document !== 'undefined'
+                ? document.documentElement.classList.contains('dark')
+                : suiteCtx.theme === 'dark'
+            }
             onClick={() => {
               const score =
                 compositeScore != null ? Math.round(((compositeScore - 50) / 50) * 1000) / 1000 : 0
@@ -85,9 +80,7 @@ function AnalysisContent() {
               })
               window.open(url, '_blank')
             }}
-          >
-            Signnith로 되먹임 전송
-          </button>
+          />
         </div>
       )}
       <section>
