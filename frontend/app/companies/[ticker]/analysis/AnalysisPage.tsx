@@ -29,10 +29,11 @@ function AnalysisContent() {
             justifyContent: 'space-between',
             gap: 12,
             flexWrap: 'wrap',
-            padding: '10px 16px',
-            borderRadius: 12,
-            border: '1px solid rgba(255,138,0,0.35)',
-            background: 'rgba(255,138,0,0.08)',
+            padding: '10px 20px',
+            borderRadius: 9999,
+            border: '1px solid rgba(255,255,255,0.18)',
+            background: '#084653',
+            color: '#ffffff',
             fontSize: '0.84rem',
           }}
         >
