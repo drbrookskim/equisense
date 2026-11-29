@@ -44,6 +44,23 @@ export default function RefineSignnithButton({
   const doneRef = useRef<HTMLSpanElement | null>(null)
   const tickRef = useRef<SVGPathElement | null>(null)
   const [sentLabel, setSentLabel] = useState(false)
+  const [domDark, setDomDark] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    const readDark = () => {
+      const root = document.documentElement
+      return root.classList.contains('dark') || root.getAttribute('data-theme') === 'dark'
+    }
+    setDomDark(readDark())
+    const obs = new MutationObserver(() => {
+      setDomDark(readDark())
+    })
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    })
+    return () => obs.disconnect()
+  }, [])
 
   const stateRef = useRef<{
     phase: 'idle' | 'load' | 'done'
@@ -84,8 +101,21 @@ export default function RefineSignnithButton({
     }
   }, [])
 
-  const inverse = isDark ? '#ffffff' : '#0e0f11'
-  const onInverse = isDark ? '#000000' : '#f4f3f1'
+  const effectiveDark = domDark ?? isDark
+  const inverse = effectiveDark ? '#ffffff' : '#0e0f11'
+  const onInverse = effectiveDark ? '#000000' : '#f4f3f1'
+  const inverseRef = useRef(inverse)
+  inverseRef.current = inverse
+
+  useEffect(() => {
+    const btn = btnRef.current
+    const st = stateRef.current
+    if (!btn) return
+    if (!st || st.phase === 'idle') {
+      btn.style.background = inverse
+      btn.style.color = onInverse
+    }
+  }, [inverse, onInverse])
 
   const renderDom = () => {
     const st = stateRef.current
@@ -98,8 +128,9 @@ export default function RefineSignnithButton({
 
     btn.style.width = st.W.x.toFixed(2) + 'px'
     const g = clamp(st.G.x, 0, 1)
+    const curInverse = inverseRef.current
     btn.style.background =
-      g > 0.01 ? `color-mix(in srgb, #34d17a ${(g * 100).toFixed(1)}%, ${inverse})` : inverse
+      g > 0.01 ? `color-mix(in srgb, #34d17a ${(g * 100).toFixed(1)}%, ${curInverse})` : curInverse
     txt.style.opacity = clamp(st.T.x, 0, 1).toFixed(3)
     txt.style.transform = `translateY(${((1 - st.T.x) * 14).toFixed(2)}px)`
     spin.style.opacity = clamp(st.P.x, 0, 1).toFixed(3)
